@@ -1,0 +1,24 @@
+name: Feature Request
+description: Propose a new MCP tool, control surface adapter, or enhancement
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What workflow in Logic Pro are you trying to automate or inspect?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the desired MCP tool/resource interface or control-surface approach.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Any trade-offs, macOS permission implications, or prior art references.

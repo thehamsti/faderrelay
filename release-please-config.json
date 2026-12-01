@@ -1,0 +1,15 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "release-type": "simple",
+  "initial-version": "0.1.0",
+  "include-v-in-tag": true,
+  "changelog-path": "CHANGELOG.md",
+  "signoff": "release-please[bot] <release-please[bot]@users.noreply.github.com>",
+  "packages": {
+    ".": {
+      "extra-files": [
+        "Sources/FaderRelayCore/ServerMetadata.swift"
+      ]
+    }
+  }
+}
