@@ -11,6 +11,18 @@ struct FaderRelayServerTests {
     #expect(!ServerMetadata.version.isEmpty)
   }
 
+  @Test("parses CLI arguments and rejects unknown flags")
+  func cliArgumentParsing() {
+    #expect(FaderRelayCLICommand.parse([]) == .runServer)
+    #expect(FaderRelayCLICommand.parse(["--version"]) == .printVersion)
+    #expect(FaderRelayCLICommand.parse(["-v"]) == .printVersion)
+    #expect(FaderRelayCLICommand.parse(["--help"]) == .printHelp)
+    #expect(FaderRelayCLICommand.parse(["-h"]) == .printHelp)
+    #expect(FaderRelayCLICommand.parse(["--bogus"]) == .invalidArgument("--bogus"))
+    #expect(
+      FaderRelayCLICommand.parse(["--version", "--help"]) == .invalidArgument("--version --help"))
+  }
+
   @Test("lists and executes faderrelay_ping over MCP")
   func listAndCallPingTool() async throws {
     let (clientTransport, serverTransport) = await InMemoryTransport.createConnectedPair()

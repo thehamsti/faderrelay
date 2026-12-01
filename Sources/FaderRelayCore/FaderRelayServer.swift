@@ -5,6 +5,30 @@ public enum FaderRelayToolName {
   public static let ping = "faderrelay_ping"
 }
 
+public enum FaderRelayCLICommand: Sendable, Equatable {
+  case runServer
+  case printVersion
+  case printHelp
+  case invalidArgument(String)
+
+  public static func parse(_ arguments: [String]) -> FaderRelayCLICommand {
+    guard let first = arguments.first else {
+      return .runServer
+    }
+    if arguments.count == 1 {
+      switch first {
+      case "--version", "-v":
+        return .printVersion
+      case "--help", "-h":
+        return .printHelp
+      default:
+        return .invalidArgument(first)
+      }
+    }
+    return .invalidArgument(arguments.joined(separator: " "))
+  }
+}
+
 public struct FaderRelayServerFactory: Sendable {
   public init() {}
 
@@ -57,11 +81,20 @@ public struct FaderRelayServerFactory: Sendable {
       if let message, !message.isEmpty {
         payload["echo"] = message
       }
-      let encoded = encodeSortedJSON(payload)
-      return .init(
-        content: [.text(text: encoded, annotations: nil, _meta: nil)],
-        isError: false
-      )
+      do {
+        let encoded = try encodeSortedJSON(payload)
+        return .init(
+          content: [.text(text: encoded, annotations: nil, _meta: nil)],
+          isError: false
+        )
+      } catch {
+        return .init(
+          content: [
+            .text(text: "Failed to encode response: \(error)", annotations: nil, _meta: nil)
+          ],
+          isError: true
+        )
+      }
     default:
       return .init(
         content: [.text(text: "Unknown tool: \(params.name)", annotations: nil, _meta: nil)],
@@ -70,14 +103,10 @@ public struct FaderRelayServerFactory: Sendable {
     }
   }
 
-  private static func encodeSortedJSON(_ dictionary: [String: String]) -> String {
+  private static func encodeSortedJSON(_ dictionary: [String: String]) throws -> String {
     let encoder = JSONEncoder()
     encoder.outputFormatting = [.sortedKeys]
-    guard let data = try? encoder.encode(dictionary),
-      let text = String(data: data, encoding: .utf8)
-    else {
-      return #"{"status":"ok"}"#
-    }
-    return text
+    let data = try encoder.encode(dictionary)
+    return String(decoding: data, as: UTF8.self)
   }
 }

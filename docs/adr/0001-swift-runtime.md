@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-11-30
-- **Council Panel:** Claude Opus 5.5 (`claudeAgent_claude_proxy`), GPT 6.2 Sol (`codex_codex_proxy`), GLM 5.3 (`opencode`)
+- **Council Panel:** Claude Opus 5.5, GPT 6.2 Sol, GLM 5.3
 
 ## Context
 
@@ -25,7 +25,7 @@ Structure the Swift package into three targets from day one:
 3. `faderrelay`: Single native CLI executable serving MCP over `StdioTransport` by default, with optional loopback-only Streamable HTTP planned for a follow-up ADR.
 
 Toolchain choices:
-- **Swift version:** `swift-tools-version: 6.1` with Swift 6 strict concurrency checking.
+- **Swift version:** `swift-tools-version: 6.2` with Swift 6 strict concurrency checking.
 - **Formatting & linting:** Built-in `swift format` / `swift format lint --strict` (ships with the Swift 6 toolchain, no third-party linter install required).
 - **Testing:** Swift Testing (`import Testing`), using `InMemoryTransport` for deterministic MCP protocol tests in `FaderRelayCoreTests` and guarded integration tests in `FaderRelayMacTests`.
 - **Distribution:** Signed, notarized universal binary (`arm64` + `x86_64`) via GitHub Releases and a Homebrew tap once a Developer ID signing pipeline is configured.

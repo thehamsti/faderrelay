@@ -48,7 +48,7 @@ flowchart LR
 ### Requirements
 
 - macOS 14+ (Sonoma or later) for native Logic Pro adapters (core library also builds on Linux for CI)
-- Swift 6.1+ (Xcode 16.4+ or Swift toolchain)
+- Swift 6.2+ (Xcode 26+ or Swift 6.2 toolchain)
 
 ### Build and Test
 

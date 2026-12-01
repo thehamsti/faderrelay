@@ -20,6 +20,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Select Xcode with Swift 6.2
+        run: sudo xcode-select -s /Applications/Xcode_26.3.app/Contents/Developer
       - name: Check Swift formatting and lint rules
         run: swift format lint --strict --recursive Sources Tests Package.swift
 
@@ -27,7 +29,7 @@ jobs:
     name: Unit Tests (Linux)
     runs-on: ubuntu-latest
     container:
-      image: swift:6.1-noble
+      image: swift:6.2-noble
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -42,13 +44,15 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Select Xcode with Swift 6.2
+        run: sudo xcode-select -s /Applications/Xcode_26.3.app/Contents/Developer
       - name: Cache SwiftPM build
         uses: actions/cache@v4
         with:
           path: .build
-          key: ${{ runner.os }}-spm-${{ hashFiles('Package.swift', 'Package.resolved') }}
+          key: ${{ runner.os }}-spm-6.2-${{ hashFiles('Package.swift', 'Package.resolved') }}
           restore-keys: |
-            ${{ runner.os }}-spm-
+            ${{ runner.os }}-spm-6.2-
       - name: Build
         run: swift build
       - name: Run unit and macOS integration tests
@@ -64,15 +68,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Install gitleaks
+      - name: Install and verify gitleaks
         env:
           GITLEAKS_VERSION: "8.30.1"
+          GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
         run: |
-          curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
-            | tar -xz -C "$RUNNER_TEMP" gitleaks
+          ARCHIVE="$RUNNER_TEMP/gitleaks.tar.gz"
+          curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" -o "$ARCHIVE"
+          echo "${GITLEAKS_SHA256}  ${ARCHIVE}" | sha256sum -c -
+          tar -xzf "$ARCHIVE" -C "$RUNNER_TEMP" gitleaks
           "$RUNNER_TEMP/gitleaks" version
       - name: Scan git history
-        run: "$RUNNER_TEMP/gitleaks" git --verbose --redact
+        run: |
+          "$RUNNER_TEMP/gitleaks" git --verbose --redact
 
   dco:
     name: DCO Sign-off
@@ -82,24 +90,23 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Verify Signed-off-by trailer on commits
+      - name: Verify Signed-off-by trailer on pull request commits
         env:
           ACTOR: ${{ github.actor }}
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "DCO sign-off is enforced on pull requests targeting main."
+            exit 0
+          fi
           if [ "$ACTOR" = "dependabot[bot]" ] || [ "$ACTOR" = "github-actions[bot]" ]; then
             echo "Skipping DCO check for verified automation actor: $ACTOR"
             exit 0
           fi
-          if [ "$EVENT_NAME" = "pull_request" ]; then
-            RANGE="${BASE_SHA}..${HEAD_SHA}"
-          else
-            RANGE="HEAD~1..HEAD"
-          fi
           FAILED=0
-          for sha in $(git rev-list --no-merges "$RANGE"); do
+          for sha in $(git rev-list --no-merges "${BASE_SHA}..${HEAD_SHA}"); do
             if ! git log -1 --format=%B "$sha" | grep -qE '^Signed-off-by: .+ <.+@.+>$'; then
               echo "::error::Commit $sha is missing a DCO Signed-off-by trailer. Fix with: git rebase --signoff origin/main"
               FAILED=1

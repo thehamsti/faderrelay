@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-11-30
-- **Council Panel:** Claude Opus 5.5 (`claudeAgent_claude_proxy`), GPT 6.2 Sol (`codex_codex_proxy`), GLM 5.3 (`opencode`)
+- **Council Panel:** Claude Opus 5.5, GPT 6.2 Sol, GLM 5.3
 
 ## Context
 

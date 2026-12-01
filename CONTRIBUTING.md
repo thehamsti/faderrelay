@@ -45,8 +45,8 @@ feat(core): register transport status tool
 
 ### Prerequisites
 
-- macOS 14+ with Swift 6.1+ (Xcode 16.4+) for native macOS adapters
-- Linux with Swift 6.1+ can build and test `FaderRelayCore`
+- macOS 14+ with Swift 6.2+ (Xcode 26+) for native macOS adapters
+- Linux with Swift 6.2+ can build and test `FaderRelayCore`
 
 ### Common Commands
 
