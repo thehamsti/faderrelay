@@ -1,4 +1,5 @@
 import FaderRelayCore
+import FaderRelayMac
 import Foundation
 import MCP
 
@@ -27,11 +28,40 @@ struct FaderRelayCLI {
       FileHandle.standardError.write(Data(message.utf8))
       exit(2)
     case .runServer:
-      let factory = FaderRelayServerFactory()
+      let controller = makeTransportController()
+      if let controller {
+        await controller.start()
+      }
+      let factory = FaderRelayServerFactory(transportController: controller)
       let server = await factory.makeServer()
       let transport = StdioTransport()
-      try await server.start(transport: transport)
-      await server.waitUntilCompleted()
+      do {
+        try await server.start(transport: transport)
+        await server.waitUntilCompleted()
+      } catch {
+        if let controller {
+          await controller.shutdown()
+        }
+        throw error
+      }
+      if let controller {
+        await controller.shutdown()
+      }
     }
+  }
+
+  private static func makeTransportController() -> TransportController? {
+    #if os(macOS)
+      do {
+        let port = try CoreMIDITransportPort()
+        return TransportController(port: port, announceOnStart: true)
+      } catch {
+        let message = "Warning: CoreMIDI virtual transport unavailable: \(error)\n"
+        FileHandle.standardError.write(Data(message.utf8))
+        return nil
+      }
+    #else
+      return nil
+    #endif
   }
 }

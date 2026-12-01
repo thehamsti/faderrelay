@@ -58,7 +58,8 @@ let package = Package(
     .testTarget(
       name: "FaderRelayMacTests",
       dependencies: [
-        "FaderRelayMac"
+        "FaderRelayCore",
+        "FaderRelayMac",
       ]
     ),
   ]
