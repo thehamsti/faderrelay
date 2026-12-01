@@ -1,0 +1,33 @@
+name: Bug Report
+description: Report a defect or unexpected behavior in FaderRelay
+title: "fix: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include the MCP tool call or CLI invocation. Use a scratch Logic Pro project.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: macOS version, Logic Pro version, FaderRelay version, and MCP client
+      placeholder: "macOS 15.x, Logic Pro 11.x, FaderRelay 0.1.0, Claude Desktop"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Redact any personal paths or tokens before pasting.
+      render: shell
