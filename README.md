@@ -1,5 +1,5 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+# FaderRelay
 
-# logic-mcp
+A local [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server for controlling Logic Pro on macOS.
 
-Created in [T3 Code](https://t3.codes).
+Not affiliated with or endorsed by Apple Inc. Logic Pro is a trademark of Apple Inc.
