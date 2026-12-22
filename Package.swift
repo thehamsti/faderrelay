@@ -24,7 +24,7 @@ let package = Package(
   dependencies: [
     .package(
       url: "https://github.com/modelcontextprotocol/swift-sdk.git",
-      "0.12.1"..<"0.13.0"
+      "0.12.1"..<"2.0.0"
     )
   ],
   targets: [
