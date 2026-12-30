@@ -63,7 +63,7 @@ jobs:
 
   gitleaks:
     name: Secret Scan (gitleaks)
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.actor == 'thehamsti' && (github.event_name != 'pull_request' || (github.event.pull_request.user.login == 'thehamsti' && github.event.pull_request.head.repo.full_name == github.repository)) && 'studio-faderrelay' || 'ubuntu-latest' }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -75,7 +75,12 @@ jobs:
           GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
         run: |
           ARCHIVE="$RUNNER_TEMP/gitleaks.tar.gz"
-          curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" -o "$ARCHIVE"
+          arch=x64
+          if [ "$RUNNER_ARCH" = ARM64 ]; then
+            arch=arm64
+            GITLEAKS_SHA256=e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080
+          fi
+          curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_${arch}.tar.gz" -o "$ARCHIVE"
           echo "${GITLEAKS_SHA256}  ${ARCHIVE}" | sha256sum -c -
           tar -xzf "$ARCHIVE" -C "$RUNNER_TEMP" gitleaks
           "$RUNNER_TEMP/gitleaks" version
@@ -85,7 +90,7 @@ jobs:
 
   dco:
     name: DCO Sign-off
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.actor == 'thehamsti' && (github.event_name != 'pull_request' || (github.event.pull_request.user.login == 'thehamsti' && github.event.pull_request.head.repo.full_name == github.repository)) && 'studio-faderrelay' || 'ubuntu-latest' }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -117,7 +122,7 @@ jobs:
 
   conventional-commits:
     name: Conventional Commits
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.actor == 'thehamsti' && (github.event_name != 'pull_request' || (github.event.pull_request.user.login == 'thehamsti' && github.event.pull_request.head.repo.full_name == github.repository)) && 'studio-faderrelay' || 'ubuntu-latest' }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
